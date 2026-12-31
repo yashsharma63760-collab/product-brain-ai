@@ -19,6 +19,7 @@ export function parseCSV(csv) {
     throw Error("Add a feedback_text column to your comma-separated CSV.");
   if (data.length > 2000)
     throw Error("Split the file into batches of up to 2,000 comments.");
+  const amounts = new Map();
   const ids = new Set(),
     seen = new Set(),
     rows = [];
@@ -50,7 +51,30 @@ export function parseCSV(csv) {
         new Date(date).toISOString().slice(0, 10) !== date)
     )
       throw Error("Invalid date in record " + (i + 1) + ". Use YYYY-MM-DD.");
-    const key = JSON.stringify([norm(text), norm(segment), date]);
+    const account = a[header.indexOf("account_id")]?.trim() || "";
+    const amount = a[header.indexOf("mrr")]?.trim() || "";
+    const competitor = a[header.indexOf("competitor")]?.trim() || "";
+    if (account.length > 80 || competitor.length > 80)
+      throw Error("Keep account and competitor labels under 81 characters.");
+    if (amount) {
+      if (!account || !/^\d{1,10}(?:\.\d{1,2})?$/.test(amount))
+        throw Error(
+          "Use account_id and a nonnegative monthly amount in mrr at row " +
+            (i + 1),
+        );
+      if (amounts.has(account) && amounts.get(account) !== Number(amount))
+        throw Error(
+          "Different mrr amounts for the same account at row " + (i + 1),
+        );
+      amounts.set(account, Number(amount));
+    }
+    const key = JSON.stringify([
+      norm(text),
+      norm(segment),
+      date,
+      account,
+      competitor,
+    ]);
     if (seen.has(key)) {
       duplicates++;
       return;
@@ -59,11 +83,17 @@ export function parseCSV(csv) {
       throw Error("Repeated ID with different data at record " + (i + 1));
     ids.add(id);
     seen.add(key);
-    rows.push({ id, text, segment, date });
+    rows.push({ id, text, segment, date, account, competitor });
   });
   if (!rows.length) throw Error("No usable feedback found.");
   return {
-    rows: classify(rows.map((r) => ({ ...r, intent: predict(r.text) }))),
+    rows: classify(
+      rows.map((r) => ({
+        ...r,
+        mrr: amounts.get(r.account) ?? null,
+        intent: predict(r.text),
+      })),
+    ),
     blanks,
     duplicates,
   };

@@ -1513,3 +1513,135 @@ dialog .switch {
     display: none;
   }
 }
+.sprint {
+  overflow-wrap: anywhere;
+}
+.sprint .sub {
+  margin: 0.6rem 0 1rem;
+}
+.s-fields,
+.s-sizes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.s-sizes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.sprint label {
+  margin: 0;
+  display: block;
+  font-size: 0.85rem;
+}
+.sprint input {
+  display: block;
+  width: 100%;
+  margin: 0.4rem 0 0;
+  min-width: 0;
+}
+.sprint [aria-invalid="true"] {
+  border-color: #bc3232;
+}
+.sprint [role="alert"] {
+  color: #a62424;
+  margin-top: 1rem;
+}
+.s-cap {
+  background: linear-gradient(113deg, #191931, #39346f);
+  padding: 1.2rem 1.35rem;
+  color: #d7d8ee;
+  font-size: 0.86rem;
+  border-radius: 15px;
+  margin: 1rem 0 0.3rem;
+}
+.s-cap b {
+  font-size: 1.1rem;
+  color: white;
+}
+.s-meter {
+  height: 8px;
+  border-radius: 8px;
+  display: flex;
+  overflow: hidden;
+  background: #ffffff24;
+  margin: 0.8rem 0;
+}
+.s-meter i {
+  background: #caff86;
+}
+.s-meter i + i {
+  background: #a79ffb;
+}
+.sprint details {
+  border-bottom: 1px solid var(--line);
+  padding: 0.85rem 0;
+}
+.sprint summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #4a439a;
+  font-size: 0.93rem;
+}
+.sprint h3 {
+  margin: 1.35rem 0 0.3rem;
+}
+.sprint small {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 400;
+  margin-top: 0.2rem;
+}
+.sprint .s-card summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #191931;
+}
+.s-card strong {
+  margin-left: auto;
+}
+.s-card summary::after {
+  content: "+";
+  color: #5448ba;
+  font-size: 1.25rem;
+}
+.s-card[open] summary::after {
+  content: "−";
+}
+.sprint blockquote,
+.sprint details p {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  margin: 0.8rem 0 0.3rem;
+}
+.sprint blockquote {
+  background: #f6f6fc;
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+}
+@media (max-width: 520px) {
+  .sprint label {
+    font-size: 0.73rem;
+  }
+  .s-fields {
+    gap: 6px;
+  }
+  .sprint input {
+    padding: 0.55rem;
+  }
+  .sprint .row button {
+    font-size: 0.8rem;
+  }
+  .sprint .s-card summary {
+    gap: 8px;
+  }
+}
+.s-warning {
+  background: #fff3d9;
+  padding: 12px;
+  color: #714409;
+  border-radius: 10px;
+  margin: 1rem 0;
+  font-size: 0.88rem;
+}

@@ -1,3 +1,4 @@
+import { readCapacity } from "./sprint.js";
 import React, { useMemo, useState, useEffect } from "react";
 import {
   AudioLines,
@@ -167,8 +168,8 @@ export function Landing({ started, enter, open }) {
             ],
             [
               FileText,
-              "Plan the fix",
-              "Turn a theme into a requirements draft with a metric and source IDs.",
+              "Plan a sprint",
+              "Set team size and working days. Compare what fits and export requirements with source IDs.",
             ],
           ].map(([Icon, title, body]) => (
             <section key={title}>
@@ -200,7 +201,7 @@ export function Landing({ started, enter, open }) {
   );
 }
 
-export function Ask({ rows, ranked, close, edit, workspace }) {
+export function Ask({ startSprint, rows, ranked, close, edit, workspace }) {
   const [q, type] = useState(""),
     [asked, ask] = useState(
       ranked.length ? "What should we fix first?" : "Show blockers",
@@ -219,6 +220,11 @@ export function Ask({ rows, ranked, close, edit, workspace }) {
   }, []);
   function query(s) {
     if (!s.trim() || busy) return;
+    const capacity = readCapacity(s);
+    if (capacity && ranked.length) {
+      startSprint(capacity);
+      return;
+    }
     ask(s.trim());
     setSummary("");
     type("");
@@ -274,7 +280,7 @@ export function Ask({ rows, ranked, close, edit, workspace }) {
       >
         <input
           aria-label="Question"
-          placeholder="Ask about a theme, segment or blocker"
+          placeholder="Try “3 developers, 15 days” or a theme"
           value={q}
           maxLength={250}
           onChange={(e) => type(e.target.value)}
@@ -290,6 +296,7 @@ export function Ask({ rows, ranked, close, edit, workspace }) {
           "Show blockers",
           "Feature requests",
           "What do users love?",
+          ...(ranked.length ? ["3 developers, 15 days"] : []),
         ].map((t) => (
           <button disabled={busy} key={t} onClick={() => query(t)}>
             {t}

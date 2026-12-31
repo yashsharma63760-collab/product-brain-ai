@@ -29,7 +29,17 @@ const nav = [
   ["Feedback", MessagesSquare],
   ["Roadmap", Columns3],
 ];
+import { Sprint } from "./Sprint.jsx";
+import { defaults } from "./sprint.js";
 function App() {
+  const [settings, setSettings] = useState({
+    opts: defaults,
+    sizes: new Map(),
+  });
+  function startSprint(opts) {
+    if (opts) setSettings((old) => ({ ...old, opts }));
+    open("sprint");
+  }
   const [w, set] = useState(demo),
     [page, go] = useState(0),
     [dialog, open] = useState(""),
@@ -83,6 +93,7 @@ function App() {
     notify(decision ? "Plan updated · " + decision.stage : "Plan cleared");
   }
   function load(workspace, stored = false) {
+    setSettings({ opts: defaults, sizes: new Map() });
     set(workspace);
     mark(stored);
     navigate(0);
@@ -204,6 +215,11 @@ function App() {
                     Test a decision
                   </button>
                 )}
+                {ranked.length > 0 && (
+                  <button className="primary" onClick={() => startSprint()}>
+                    Plan a sprint
+                  </button>
+                )}
                 <button className="ask" onClick={() => open("ask")}>
                   <MessageCircleQuestion />
                   Ask Product Brain
@@ -245,7 +261,17 @@ function App() {
         <Storage w={w} close={close} load={load} mark={mark} />
       )}
       {dialog === "help" && <Help close={close} />}
-      {dialog === "ask" && <Ask {...props} close={close} edit={edit} />}
+      {dialog === "sprint" && (
+        <Sprint
+          {...props}
+          close={close}
+          settings={settings}
+          setSettings={setSettings}
+        />
+      )}
+      {dialog === "ask" && (
+        <Ask startSprint={startSprint} {...props} close={close} edit={edit} />
+      )}
       {dialog === "simulate" && (
         <Simulator
           {...props}

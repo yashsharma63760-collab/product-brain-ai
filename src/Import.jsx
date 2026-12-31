@@ -4,6 +4,19 @@ import { Modal } from "./ui.jsx";
 import { download, plan } from "./decisions.js";
 import { fromCSV } from "./workspace.js";
 import sample from "../sample.csv";
+const business = `feedback_id,feedback_text,segment,date,account_id,mrr,competitor
+S01,Export fails when our report has charts,Enterprise,2026-12-01,A01,15000,
+S02,Please add dark mode for tablets,Pro,2026-12-02,A02,900,
+S03,Login is working again,Pro,2026-12-03,A03,1400,
+S04,Our dashboard is slow when loading filters,Enterprise,2026-12-04,A04,25000,
+S05,We need captions on training videos,Free,2026-12-05,A05,0,
+S06,We cannot export invoices and are switching to Atlas,Enterprise,2026-12-08,A01,15000,Atlas
+S07,I was charged twice and will cancel my plan,Pro,2026-12-09,A02,900,
+S08,Payment ho gaya par order nahi mila,Pro,2026-12-10,A03,1400,
+S09,Dashboard freezes and we will not renew,Enterprise,2026-12-11,A04,25000,
+S10,Please add a dark theme like Beacon,Free,2026-12-12,A05,0,Beacon
+S11,PDF export crashes every Monday,Enterprise,2026-12-13,A06,8500,
+S12,Please add a dashboard speed indicator,Pro,2026-12-14,A07,1200,`;
 export function demo() {
   const w = fromCSV(sample, "Sample dataset");
   for (const [name, stage] of [
@@ -76,7 +89,10 @@ export function Import({ apply, close }) {
           <p className="text">
             Choose a UTF-8 CSV with a <code>feedback_text</code> column.
             Optional columns include <code>feedback_id</code>,{" "}
-            <code>segment</code> and <code>date</code> (YYYY-MM-DD).
+            <code>segment</code> and <code>date</code> (YYYY-MM-DD). For
+            business context add a pseudonymous <code>account_id</code>, monthly
+            revenue in <code>mrr</code> (one currency per file) and{" "}
+            <code>competitor</code>.
           </p>
           <label
             className="drop"
@@ -117,6 +133,14 @@ export function Import({ apply, close }) {
               onClick={() => download(sample, "sample.csv")}
             >
               <Download /> Sample CSV
+            </button>
+            <button
+              className="quiet"
+              onClick={() =>
+                parse(business, "Business demo · synthetic INR data")
+              }
+            >
+              Business demo
             </button>
             <button className="quiet" onClick={() => preview(demo())}>
               <RotateCcw />
