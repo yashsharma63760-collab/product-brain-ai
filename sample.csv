@@ -1,0 +1,31 @@
+feedback_id,segment,feedback_text,date
+F-104,Enterprise,The dashboard takes 18 seconds to load. We can't start our morning review.,2026-12-01
+F-105,Pro,Please add dark mode for long editing sessions.,2026-12-02
+F-106,Enterprise,Our weekly export fails at 90% and blocks client reporting.,2026-12-02
+F-107,Free,I need a dark theme for working after midnight.,2026-12-03
+F-108,Pro,Show me who is editing the same document in real time.,2026-12-04
+F-109,Enterprise,The dashboard times out on large accounts. Our analysts are blocked.,2026-12-04
+F-110,Pro,PDF export fails every time I include a chart.,2026-12-04
+F-111,Free,A dark mode toggle would really help my eyes.,2026-12-05
+F-112,Pro,The dashboard is slow when I change the date range.,2026-12-05
+F-113,Enterprise,Two teammates cannot edit together without conflicts.,2026-12-07
+F-114,Free,The setup guide skips the first step. Where do I start?,2026-12-07
+F-115,Pro,Could dark mode follow my system settings?,2026-12-08
+F-116,Enterprise,Our dashboard freezes during the Monday review.,2026-12-08
+F-117,Pro,An offline mode would help on the train.,2026-12-08
+F-118,Free,Please give us a dark theme on mobile too.,2026-12-09
+F-119,Enterprise,Our team wants live collaboration on shared reports.,2026-12-10
+F-120,Pro,Every dashboard refresh takes over ten seconds.,2026-12-10
+F-121,Enterprise,CSV export is broken. We cannot send month-end numbers.,2026-12-11
+F-122,Pro,Dark mode would make the editor easier to use at night.,2026-12-11
+F-123,Free,I got lost in onboarding after creating a workspace.,2026-12-11
+F-124,Enterprise,Please allow multiple editors to work on one page.,2026-12-11
+F-125,Pro,The dashboard takes a while to load after I sign in.,2026-12-12
+F-126,Free,I want dark mode in the report viewer.,2026-12-12
+F-127,Pro,Let me access saved documents in offline mode.,2026-12-13
+F-128,Free,Dark theme for the settings page please.,2026-12-13
+F-129,Enterprise,The dashboard becomes sluggish when filtering by region.,2026-12-13
+F-130,Pro,Please support simultaneous editing in team spaces.,2026-12-14
+F-131,Free,Can you add a short onboarding checklist?,2026-12-14
+F-132,Enterprise,The PDF export crashes when we include images.,2026-12-14
+F-133,Pro,A keyboard shortcut for dark mode would be useful.,2026-12-14
