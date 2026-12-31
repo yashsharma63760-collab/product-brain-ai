@@ -76,7 +76,7 @@ export function Landing({ started, enter, open }) {
               </div>
               <div className="row localNote">
                 <ShieldCheck />
-                Your CSV stays in this browser. No sign-up.
+                Local analysis by default. No sign-up required.
               </div>
             </div>
             <section className="sandbox">

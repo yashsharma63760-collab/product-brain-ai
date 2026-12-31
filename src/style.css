@@ -1645,3 +1645,140 @@ dialog .switch {
   margin: 1rem 0;
   font-size: 0.88rem;
 }
+.team fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin: 0;
+}
+.team .switch {
+  display: flex;
+  margin: 1rem 0;
+}
+.team .switch button {
+  flex: 1;
+  gap: 0.5rem;
+}
+.team h3,
+.cloudDoor + h3 {
+  margin: 1.35rem 0 0.8rem;
+  font-size: 1.16rem;
+}
+.team p {
+  font-size: 0.92rem;
+  color: #525972;
+  line-height: 1.55;
+  margin: 0.9rem 0;
+}
+.team input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.team .choice,
+.team .row {
+  margin: 0.65rem 0;
+}
+.team .teamLink {
+  background: #191931;
+  border-radius: 0.6rem;
+  color: white;
+  display: inline-flex;
+  padding: 0.75rem 1rem;
+  text-decoration: none;
+  font-weight: 600;
+}
+.team .token,
+.teamIntro,
+.cloudDoor {
+  background: #f0effe;
+  color: #4d439f;
+  padding: 1rem;
+  border-radius: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.cloudDoor {
+  width: 100%;
+}
+.team .vote {
+  display: block;
+  text-align: left;
+  width: 100%;
+  padding: 1rem;
+  margin: 0.7rem 0;
+}
+.team .vote b {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.team .vote .row {
+  margin: 0;
+}
+.team .vote[aria-pressed="true"] {
+  border-color: #6054c6;
+  background: #f4f2ff;
+}
+.team small {
+  color: #535877;
+  font-weight: 400;
+}
+.team .meter,
+.team .meter span {
+  display: block;
+  height: 6px;
+  border-radius: 6px;
+  background: #e4e5f0;
+  margin-top: 0.6rem;
+}
+.team .meter span {
+  background: #6258cd;
+}
+.team [role="alert"] {
+  color: #aa3924;
+}
+.scope {
+  flex-wrap: wrap;
+}
+@media (max-width: 550px) {
+  .team .switch svg {
+    display: none;
+  }
+  .team .choice {
+    flex-wrap: wrap;
+  }
+  .team .choice input {
+    flex-basis: 100%;
+  }
+  .scope button {
+    padding: 0.6rem;
+    font-size: 0.8rem;
+  }
+  .scope button svg {
+    display: none;
+  }
+}
+.similar {
+  background: #f6f6fc;
+  border-radius: 12px;
+  padding: 1rem;
+  margin: 1rem 0;
+  overflow-wrap: anywhere;
+}
+.similar summary {
+  cursor: pointer;
+  color: #5545b9;
+  font-weight: 600;
+}
+.similar article {
+  margin-top: 0.9rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+}
+.similar p {
+  font-size: 0.9rem;
+  margin: 0.4rem 0;
+}
+.similar button {
+  font-size: 0.84rem;
+  padding: 0.45rem 0.7rem;
+}

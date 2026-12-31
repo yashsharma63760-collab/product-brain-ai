@@ -11,7 +11,7 @@ const concepts = [
     "login",
   ],
   [
-    /\b(payments?|charges?|charged|billed|billing|invoices?|refunds?|paisa|paise)\b|भुगतान|पैसे/gu,
+    /\b(payments?|charges?|charged|billed|billing|invoices?|refunds?|reimbursements?|paisa|paise)\b|भुगतान|पैसे/gu,
     "billing",
   ],
   [/\b(laggy|sluggish|latency|slowly|slow)\b|धीमा/gu, "slow"],

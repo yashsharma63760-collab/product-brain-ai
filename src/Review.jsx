@@ -1,3 +1,4 @@
+import { related } from "./related.js";
 import React, { useState } from "react";
 import { Pencil, Search, NotebookPen } from "lucide-react";
 import { Modal, Select, shortDate } from "./ui.jsx";
@@ -101,13 +102,23 @@ export function Inbox({ rows, edit, initial }) {
       </div>
       <p className="text">
         {visible.length} of {rows.length} comments. Use the pencil to correct a
-        theme, intent or blocker flag.
+        theme, intent or blocker flag and check related comments.
       </p>
       <Comments items={visible} edit={edit} />
     </section>
   );
 }
 export function Edit({ row, workspace, close, apply }) {
+  const suggestions = React.useMemo(
+    () =>
+      related(
+        row,
+        workspace.rows.filter(
+          (r) => !workspace.segment || r.segment === workspace.segment,
+        ),
+      ),
+    [row, workspace],
+  );
   const [draft, change] = useState(row),
     [error, fail] = useState("");
   return (
@@ -123,6 +134,31 @@ export function Edit({ row, workspace, close, apply }) {
         }}
       >
         <p className="text">{row.text}</p>
+        {suggestions.length > 0 && (
+          <details className="similar">
+            <summary>Related feedback · {suggestions.length}</summary>
+            <p className="sub">
+              Based on English word vectors. Check the context before grouping.
+              Use a theme to preview it, then save to confirm.
+            </p>
+            {suggestions.map(({ candidate: r }) => (
+              <article key={r.id}>
+                <small>
+                  {r.id} · {r.segment} · {r.theme}
+                </small>
+                <p>{r.text}</p>
+                {r.theme !== review && r.theme !== draft.theme && (
+                  <button
+                    type="button"
+                    onClick={() => change({ ...draft, theme: r.theme })}
+                  >
+                    Use {r.theme}
+                  </button>
+                )}
+              </article>
+            ))}
+          </details>
+        )}
         <label>
           Theme
           <input

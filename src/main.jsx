@@ -1,3 +1,4 @@
+import { Team } from "./Team.jsx";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -42,7 +43,9 @@ function App() {
   }
   const [w, set] = useState(demo),
     [page, go] = useState(0),
-    [dialog, open] = useState(""),
+    [dialog, open] = useState(
+      new URLSearchParams(location.search).has("cloud") ? "team" : "",
+    ),
     [focus, choose] = useState(""),
     [row, review] = useState(null),
     [filter, show] = useState(""),
@@ -197,6 +200,10 @@ function App() {
                     <option key={s}>{s}</option>
                   ))}
                 </Select>
+                <button onClick={() => open("team")}>
+                  <Users />
+                  Team
+                </button>
                 <button onClick={() => open("brief")}>
                   <Download /> Reports
                 </button>
@@ -257,8 +264,9 @@ function App() {
         </>
       )}
       {dialog === "import" && <Import apply={load} close={close} />}
+      {dialog === "team" && <Team {...props} close={close} load={load} />}
       {dialog === "storage" && (
-        <Storage w={w} close={close} load={load} mark={mark} />
+        <Storage open={open} w={w} close={close} load={load} mark={mark} />
       )}
       {dialog === "help" && <Help close={close} />}
       {dialog === "sprint" && (
@@ -315,7 +323,7 @@ function App() {
     </>
   );
 }
-function Storage({ w, close, load, mark }) {
+function Storage({ open, w, close, load, mark }) {
   const [error, fail] = useState(""),
     [state, setState] = useState(""),
     [existing, setExisting] = useState(null);
@@ -352,11 +360,15 @@ function Storage({ w, close, load, mark }) {
     }
   }
   return (
-    <Modal title="Local workspace" close={close}>
+    <Modal title="Saved workspace" close={close}>
+      <button className="cloudDoor" onClick={() => open("team")}>
+        <Users /> Cloud backup & team review →
+      </button>
+      <h3>On this device</h3>
       <p className="text">
-        Feedback stays in this browser. Reloading starts a sample session. Save
-        a snapshot to keep your comments, reviews and roadmap, then load it
-        here. Changes after saving require another save.
+        Local saves stay in this browser. Save a snapshot to keep your comments,
+        reviews and roadmap, then load it here. Changes after saving require
+        another save.
       </p>
       <p className="text">
         One snapshot per browser. Anyone with access to this browser profile can
