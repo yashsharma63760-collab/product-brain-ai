@@ -1,3 +1,4 @@
+import { cues } from "./signals.js";
 // Small transparent baseline. These editorial examples are synthetic, never customer records.
 const examples = {
   Issue: [
@@ -79,7 +80,7 @@ const examples = {
     "Nice job",
   ],
 };
-export const intents = [...Object.keys(examples), "Unclear"];
+export const intents = [...Object.keys(examples), "Resolved", "Unclear"];
 const terms = (s) =>
   (
     s
@@ -104,6 +105,8 @@ const models = Object.entries(examples).map(([name, docs]) => {
 });
 // Multinomial naive Bayes, equal priors, Laplace smoothing. Abstain on a small log margin.
 export function predict(text) {
+  const cue = cues(text);
+  if (cue) return cue;
   const words = terms(text).filter((w) => vocabulary.has(w));
   if (!words.length) return "Unclear";
   const scores = models

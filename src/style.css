@@ -1163,3 +1163,353 @@ dialog .switch {
     white-space: normal;
   }
 }
+.landing {
+  background: #fff;
+  min-height: 100vh;
+}
+.landing .brand {
+  cursor: default;
+}
+.landing header .shell {
+  padding-block: 1rem;
+}
+.savedBtn {
+  margin-right: 1.5rem;
+}
+.hero {
+  background: linear-gradient(114deg, #f8f9ff 25%, #edecfc);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+.heroIn {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  align-items: center;
+  gap: 6%;
+  padding-block: clamp(3.5rem, 6vw, 6.7rem);
+}
+.overline,
+.localNote,
+.caption,
+.deskTools {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.overline {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-weight: 600;
+  color: #534bb6;
+}
+.overline span {
+  width: 30px;
+  height: 2px;
+  background: #655be4;
+}
+.story h1 {
+  font-size: clamp(3rem, 5.3vw, 5.1rem);
+  letter-spacing: -0.066em;
+  line-height: 1.04;
+  margin: 1.55rem 0;
+}
+.story em {
+  color: #584dcd;
+  font-family: Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.052em;
+}
+.story p,
+.steps p,
+.guide p {
+  line-height: 1.65;
+  color: #525972;
+}
+.story p {
+  max-width: 490px;
+  font-size: 1.15rem;
+  margin-bottom: 2rem;
+}
+.story button,
+.guide button {
+  padding: 0.93rem 1.23rem;
+  font-size: 0.97rem;
+}
+.localNote {
+  margin-top: 1.1rem;
+}
+.sandbox {
+  min-width: 0;
+  isolation: isolate;
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  padding: clamp(1.4rem, 2.7vw, 2.5rem);
+  background: radial-gradient(ellipse at 100% 100%, #443e82, #191931 74%);
+  color: white;
+  box-shadow: 0 25px 55px -24px #2c21676b;
+}
+.field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  opacity: 0.28;
+  mask-image: linear-gradient(105deg, transparent 30%, black);
+}
+.sandbox .row svg {
+  color: #cbff88;
+}
+.sandbox .caption {
+  color: #cacbe2;
+  font-size: 0.83rem;
+}
+.sandbox .switch {
+  margin: 1.6rem 0;
+  background: #111125bb;
+  border: 1px solid #ffffff1a;
+}
+.sandbox .switch button {
+  flex: 1;
+  white-space: nowrap;
+  color: #d9daef;
+  padding: 0.58rem 0.1rem;
+}
+.sandbox .switch button:hover {
+  background: #444368;
+}
+.sandbox .switch [aria-pressed="true"] {
+  background: #f5f4ff;
+  color: #21203c;
+}
+.leader {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.34rem 0;
+}
+.leader > div {
+  flex: 1;
+  min-width: 0;
+}
+.leader b,
+.leader strong {
+  font-size: 0.99rem;
+  font-weight: 540;
+}
+.leader:first-child strong {
+  color: #caff86;
+}
+.bar {
+  margin-top: 0.55rem;
+  border-radius: 5px;
+  background: #ffffff16;
+  height: 6px;
+}
+.bar span {
+  display: block;
+  background: #9d95fa;
+  height: 100%;
+  border-radius: 5px;
+}
+.leader:first-child .bar span {
+  background: #c9ff8a;
+}
+.why {
+  border-top: 1px solid #ffffff30;
+  padding-top: 1.2rem;
+  min-height: 4.7rem;
+  color: #dddff3;
+}
+.why b {
+  color: white;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7%;
+  padding: 3.2rem 0;
+}
+.steps svg {
+  color: var(--accent);
+  width: 25px;
+  height: 25px;
+  margin-bottom: 1rem;
+}
+.steps h2,
+.guide h2 {
+  font-size: 1.3rem;
+  margin-bottom: 0.55rem;
+}
+.guide {
+  padding: 2.2rem;
+  border-radius: 18px;
+  background: #f5f6fc;
+  margin-bottom: 2rem;
+}
+.guide p {
+  max-width: 730px;
+  margin-bottom: 1rem;
+}
+.deskTools {
+  margin: -0.35rem 0 1.2rem;
+}
+.ask,
+.response {
+  color: #4a40b0;
+  background: #eeecff;
+  border-color: #dad6fa;
+}
+.askForm input {
+  flex: 1;
+}
+.prompts {
+  margin: 1rem 0;
+}
+.prompts button {
+  font-size: 0.85rem;
+  padding: 0.38rem 0.68rem;
+}
+.response {
+  padding: 1rem;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.response p {
+  margin-top: 0.5rem;
+}
+.response button {
+  margin-top: 1rem;
+}
+.quote,
+.compare {
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.quote small {
+  color: var(--muted);
+}
+.document {
+  width: 100%;
+  line-height: 1.55;
+  resize: vertical;
+}
+.changes {
+  margin: -0.55rem 0 1rem;
+  font-size: 0.91rem;
+  color: #504b87;
+}
+.changes summary {
+  cursor: pointer;
+}
+.changes[open] {
+  background: white;
+  padding: 1rem 1.4rem;
+  border-radius: 12px;
+}
+.printout {
+  display: none;
+}
+@media print {
+  body:has(.printout) #root,
+  body:has(.printout) dialog,
+  body:has(.printout) dialog::backdrop {
+    display: none !important;
+  }
+  body:has(.printout) {
+    background: white;
+    overflow: visible !important;
+  }
+  .printout {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: 12pt/1.5 Arial;
+    color: black;
+  }
+}
+@media (max-width: 850px) {
+  .heroIn {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding-block: 2.4rem;
+  }
+  .story h1 {
+    font-size: clamp(2.85rem, 10vw, 4.4rem);
+  }
+  .steps {
+    gap: 1.5rem;
+  }
+  .sandbox {
+    max-width: 600px;
+    width: 100%;
+  }
+  .story p {
+    font-size: 1.04rem;
+  }
+  .savedBtn {
+    margin-right: 0.35rem;
+  }
+  .deskTools {
+    gap: 0.75rem;
+  }
+}
+@media (max-width: 620px) {
+  .steps {
+    grid-template-columns: 1fr;
+    padding: 2rem 0;
+  }
+  .steps svg {
+    margin-bottom: 0.45rem;
+  }
+  .sandbox {
+    padding: 1.12rem;
+  }
+  .story button,
+  .landing header button {
+    font-size: 0.88rem;
+    padding: 0.76rem 0.72rem;
+  }
+  .savedBtn {
+    font-size: 0 !important;
+    padding: 0.38rem !important;
+    margin: 0;
+  }
+  .savedBtn svg {
+    width: 19px;
+  }
+  .story h1 {
+    margin: 1.2rem 0;
+  }
+  .story p {
+    margin-bottom: 1.3rem;
+  }
+  .localNote,
+  .overline {
+    font-size: 0.83rem;
+  }
+  .sandbox .switch button {
+    font-size: 0.79rem;
+  }
+  .deskTools button {
+    font-size: 0.84rem;
+    padding: 0.6rem;
+  }
+  .deskTools .row {
+    gap: 0.4rem;
+  }
+  .guide {
+    padding: 1.3rem;
+  }
+  .landing footer {
+    font-size: 0.87rem;
+  }
+  .landing .brand {
+    font-size: 1rem;
+  }
+  .landing .brand span:last-child {
+    display: none;
+  }
+}

@@ -157,7 +157,10 @@ export function Edit({ row, workspace, close, apply }) {
           <label className="row">
             <input
               type="checkbox"
-              checked={draft.blocker}
+              disabled={["Praise", "Resolved"].includes(draft.intent)}
+              checked={
+                draft.blocker && !["Praise", "Resolved"].includes(draft.intent)
+              }
               onChange={(e) => change({ ...draft, blocker: e.target.checked })}
             />
             Possible blocker

@@ -1,3 +1,4 @@
+import { actionable, urgent, additionalTopics } from "./signals.js";
 import Papa from "papaparse";
 import { predict } from "./intent.js";
 const norm = (s) =>
@@ -62,12 +63,13 @@ export function parseCSV(csv) {
   });
   if (!rows.length) throw Error("No usable feedback found.");
   return {
-    rows: classify(rows).map((r) => ({ ...r, intent: predict(r.text) })),
+    rows: classify(rows.map((r) => ({ ...r, intent: predict(r.text) }))),
     blanks,
     duplicates,
   };
 }
 const categories = [
+  ...additionalTopics,
   ["Dark mode", /\b(dark (?:mode|theme)|night mode)\b/],
   ["Export issues", /\b(export\w*|download\w*)\b/],
   [
@@ -83,7 +85,7 @@ const categories = [
   ["Account access", /\b(login|sign[ -]?in|password|otp|log in|locked out)\b/],
   [
     "Billing",
-    /\b(refund\w*|bill(?:ing)?|subscription\w*|invoice\w*|charg(?:ed|es)|payment\w*)\b/,
+    /\b(refund\w*|bill(?:ing|ed|s)?|subscription\w*|invoice\w*|charg(?:ed|es?)|payment\w*)\b/,
   ],
   ["Stability", /\b(crash\w*|freezes|unresponsive)\b/],
   ["Performance", /\b(slow\w*|laggy|latency|sluggish|timeout\w*)\b/],
@@ -123,13 +125,26 @@ function classify(rows) {
   const result = rows.map((r, i) => {
     const text = norm(r.text).replaceAll("’", "'");
     const blocker =
-      !/\b(no longer|never|used to|stopped) (?:fails?|crash(?:es|ing)?|freez(?:es|ing)|broken|blocked)\b/.test(
-        text,
-      ) &&
-      /\b(block(?:s|ed|ing)?|can'?t|cannot|unable|fail(?:s|ed|ure)?|crash\w*|broken|lost data|data loss|locked out|freezes|stopped working|won'?t|doesn'?t work|times? out)\b/.test(
-        text,
-      );
-    const hit = categories.find(([, re]) => re.test(text));
+      actionable(r) &&
+      (urgent(text) ||
+        (!/\b(no longer|never|used to|stopped) (?:fails?|crash(?:es|ing)?|freez(?:es|ing)|broken|blocked)\b/.test(
+          text,
+        ) &&
+          /\b(block(?:s|ed|ing)?|can'?t|cannot|unable|fail(?:s|ed|ure)?|crash\w*|broken|lost data|data loss|locked out|freezes|stopped working|won'?t|doesn'?t work|times? out)\b/.test(
+            text,
+          )));
+    // A contrast can introduce a different problem after a compliment.
+    const contrast = text
+      .split(/\b(?:but|however|except)\b|लेकिन/)
+      .at(-1)
+      .trim();
+    const subject =
+      r.intent === "Issue" && contrast && predict(contrast) === "Issue"
+        ? contrast
+        : text;
+    const hit =
+      categories.find(([, re]) => re.test(subject)) ||
+      categories.find(([, re]) => re.test(text));
     if (hit)
       return {
         ...r,
@@ -186,7 +201,7 @@ function classify(rows) {
 export function rank(rows, weight, effort) {
   const groups = new Map();
   for (const r of rows) {
-    if (r.theme === review) continue;
+    if (r.theme === review || !actionable(r)) continue;
     if (!groups.has(r.theme)) groups.set(r.theme, []);
     groups.get(r.theme).push(r);
   }

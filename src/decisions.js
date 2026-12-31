@@ -1,5 +1,9 @@
 import { sensitivity, review } from "./analysis.js";
 const plans = {
+  Accessibility: [
+    "Test the affected task with people who use accessibility features. Verify captions, keyboard controls or screen-reader behavior as appropriate.",
+    "Successful completions using the requested accommodation",
+  ],
   Billing: [
     "Trace a failed transaction from the first customer action to the final receipt. Check retry behavior before changing any payment flow.",
     "Share of attempted billing tasks completed successfully",
@@ -107,6 +111,8 @@ export function buildBrief({
       " comments in scope. " +
       rows.filter((r) => r.theme === review).length +
       " unmatched.",
+    rows.filter((r) => ["Praise", "Resolved"].includes(r.intent)).length +
+      " positive or resolved comments excluded. Completed themes are omitted.",
     "Score = (comments + " +
       bonus +
       " × potential blockers) / relative effort. Estimates require human review.",

@@ -93,11 +93,12 @@ export function Overview({
             </>
           ) : (
             <>
-              <h2>Group your feedback</h2>
+              <h2>No open priorities</h2>
               <p className="reason">
-                No themes matched. Assign a theme to a comment to start ranking.
+                Check the inbox for unmatched feedback, completed work or
+                positive comments.
               </p>
-              <button onClick={() => inbox("review")}>Review comments</button>
+              <button onClick={() => inbox("")}>Review comments</button>
             </>
           )}
         </section>
@@ -166,10 +167,12 @@ export function Overview({
             </span>
           </button>
         ))}
-        {!top && <p className="text">No assigned themes in this segment.</p>}
+        {!top && (
+          <p className="text">No active scored themes in this segment.</p>
+        )}
         <div className="tableFoot">
-          Score = (comments + {bonus} × potential blockers) ÷ relative effort.
-          Select a theme to inspect its sources and plan work.
+          Score = (scored comments + {bonus} × potential blockers) ÷ relative
+          effort. Select a theme to inspect its sources and plan work.
         </div>
       </section>
     </>

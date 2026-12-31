@@ -1,3 +1,5 @@
+import { actionable } from "./signals.js";
+import { predict } from "./intent.js";
 import { parseCSV, review } from "./analysis.js";
 import { stages, points } from "./decisions.js";
 import { intents } from "./intent.js";
@@ -11,6 +13,7 @@ export function fromCSV(source, file) {
     bonus: 2,
     segment: "",
     decisions: new Map(),
+    analysisVersion: 4,
   };
 }
 export function encode(w) {
@@ -59,6 +62,13 @@ export function restore(json) {
     )
       throw Error("Invalid decision");
   if (!w.rows.some((r) => r.segment === w.segment)) w.segment = "";
+  if (w.analysisVersion !== 4) {
+    for (const r of w.rows) {
+      if (r.method !== "Reviewed") r.intent = predict(r.text);
+      if (!actionable(r)) r.blocker = false;
+    }
+    w.analysisVersion = 4;
+  }
   return w;
 }
 export function reviewRow(workspace, edit) {
@@ -70,7 +80,7 @@ export function reviewRow(workspace, edit) {
       ? {
           ...r,
           theme,
-          blocker: edit.blocker,
+          blocker: actionable(edit) && edit.blocker,
           intent: edit.intent,
           method: "Reviewed",
           match: "",

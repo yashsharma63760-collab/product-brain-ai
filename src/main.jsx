@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   AudioLines,
+  MessageCircleQuestion,
+  SlidersHorizontal,
   LayoutDashboard,
   MessagesSquare,
   Columns3,
@@ -16,7 +18,7 @@ import {
   Github,
 } from "lucide-react";
 import { rank } from "./analysis.js";
-import { buildBrief, download } from "./decisions.js";
+import { Landing, Report, Ask, Simulator, Changes } from "./Studio.jsx";
 import { storageKey, encode, restore } from "./workspace.js";
 import { Overview, Roadmap } from "./Overview.jsx";
 import { Details, Inbox, Edit } from "./Review.jsx";
@@ -34,13 +36,15 @@ function App() {
     [focus, choose] = useState(""),
     [row, review] = useState(null),
     [filter, show] = useState(""),
-    [raw, include] = useState(false),
+    [home, landing] = useState(true),
+    [started, start] = useState(false),
     [message, notify] = useState(""),
     [saved, mark] = useState(false);
   const rows = w.rows.filter((r) => !w.segment || r.segment === w.segment);
   const effort = new Map([...w.decisions].map(([name, d]) => [name, d.effort]));
-  const ranked = rank(rows, w.bonus, effort),
-    active = ranked.find((p) => p.name === focus);
+  const allRanks = rank(rows, w.bonus, effort),
+    ranked = allRanks.filter((p) => w.decisions.get(p.name)?.stage !== "Done"),
+    active = allRanks.find((p) => p.name === focus);
   useEffect(() => {
     if (message) {
       const t = setTimeout(() => notify(""), 3500);
@@ -55,6 +59,8 @@ function App() {
     open("");
   }
   function navigate(i, f = "") {
+    start(true);
+    landing(false);
     go(i);
     show(f);
     close();
@@ -94,154 +100,164 @@ function App() {
   };
   return (
     <>
-      <header>
-        <div className="shell between">
-          <button className="brand" onClick={() => navigate(0)}>
-            <span className="logo">
-              <AudioLines />
-            </span>
-            Product Brain <span>AI</span>
-          </button>
-          <nav>
-            {nav.map(([title, Icon], i) => (
-              <button
-                aria-current={i === page ? "page" : undefined}
-                onClick={() => navigate(i)}
-                key={title}
-              >
-                <Icon />
-                {title}
+      {home ? (
+        <Landing
+          started={started}
+          open={open}
+          enter={(bonus) => {
+            if (!started) patch({ bonus });
+            navigate(0);
+          }}
+        />
+      ) : (
+        <>
+          <header>
+            <div className="shell between">
+              <button className="brand" onClick={() => landing(true)}>
+                <span className="logo">
+                  <AudioLines />
+                </span>
+                Product Brain <span>AI</span>
               </button>
-            ))}
-          </nav>
-          <div className="row utilities">
-            <button
-              className="icon"
-              title="How it works"
-              aria-label="How it works"
-              onClick={() => open("help")}
-            >
-              <HelpCircle />
-            </button>
-            <button
-              className="icon"
-              title="Save or load workspace"
-              aria-label="Save or load workspace"
-              onClick={() => open("storage")}
-            >
-              <HardDrive />
-            </button>
-            <button className="primary" onClick={() => open("import")}>
-              <Upload /> Import CSV
-            </button>
-          </div>
-        </div>
-      </header>
-      <main className="shell">
-        <div className="between heading">
-          <div>
-            <div className="dataset">
-              <Database />
-              {w.file}
-              <span>·</span>
-              {w.rows.length} rows
+              <nav>
+                {nav.map(([title, Icon], i) => (
+                  <button
+                    aria-current={i === page ? "page" : undefined}
+                    onClick={() => navigate(i)}
+                    key={title}
+                  >
+                    <Icon />
+                    {title}
+                  </button>
+                ))}
+              </nav>
+              <div className="row utilities">
+                <button
+                  className="icon"
+                  title="How it works"
+                  aria-label="How it works"
+                  onClick={() => open("help")}
+                >
+                  <HelpCircle />
+                </button>
+                <button
+                  className="icon"
+                  title="Save or load workspace"
+                  aria-label="Save or load workspace"
+                  onClick={() => open("storage")}
+                >
+                  <HardDrive />
+                </button>
+                <button className="primary" onClick={() => open("import")}>
+                  <Upload /> Import CSV
+                </button>
+              </div>
             </div>
-            <h1>
-              {["Feedback overview", "Feedback inbox", "Product roadmap"][page]}
-            </h1>
-          </div>
-          <div className="row scope">
-            <Select
-              icon={Users}
-              aria-label="Customer segment"
-              value={w.segment}
-              onChange={(e) => {
-                patch({ segment: e.target.value });
-                show("");
-              }}
-            >
-              <option value="">All segments</option>
-              {[...new Set(w.rows.map((r) => r.segment))].map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </Select>
-            <button
-              onClick={() => {
-                include(false);
-                open("brief");
-              }}
-            >
-              <Download /> Export brief
+          </header>
+          <main className="shell">
+            <div className="between heading">
+              <div>
+                <div className="dataset">
+                  <Database />
+                  {w.file}
+                  <span>·</span>
+                  {w.rows.length} rows
+                </div>
+                <h1>
+                  {
+                    ["Feedback overview", "Feedback inbox", "Product roadmap"][
+                      page
+                    ]
+                  }
+                </h1>
+              </div>
+              <div className="row scope">
+                <Select
+                  icon={Users}
+                  aria-label="Customer segment"
+                  value={w.segment}
+                  onChange={(e) => {
+                    patch({ segment: e.target.value });
+                    show("");
+                  }}
+                >
+                  <option value="">All segments</option>
+                  {[...new Set(w.rows.map((r) => r.segment))].map((s) => (
+                    <option key={s}>{s}</option>
+                  ))}
+                </Select>
+                <button onClick={() => open("brief")}>
+                  <Download /> Reports
+                </button>
+              </div>
+            </div>
+            <div className="between deskTools">
+              <span>
+                {rows.filter((r) => r.intent === "Praise").length} praise ·{" "}
+                {rows.filter((r) => r.intent === "Resolved").length} resolved ·
+                excluded from scoring
+              </span>
+              <div className="row wrap">
+                {ranked.length > 0 && (
+                  <button onClick={() => open("simulate")}>
+                    <SlidersHorizontal />
+                    Test a decision
+                  </button>
+                )}
+                <button className="ask" onClick={() => open("ask")}>
+                  <MessageCircleQuestion />
+                  Ask Product Brain
+                </button>
+              </div>
+            </div>
+            {page === 0 && <Changes rows={rows} />}
+            {page === 0 && <Overview {...props} />}
+            {page === 1 && (
+              <Inbox
+                key={w.segment + "|" + filter}
+                rows={rows}
+                edit={edit}
+                initial={filter}
+              />
+            )}
+            {page === 2 && <Roadmap {...props} ranked={allRanks} />}
+          </main>
+          <footer className="shell between">
+            <button className="quiet" onClick={() => open("storage")}>
+              <ShieldCheck />
+              {saved
+                ? "Saved on this device"
+                : "Local session · Save workspace"}
             </button>
-          </div>
-        </div>
-        {page === 0 && <Overview {...props} />}
-        {page === 1 && (
-          <Inbox
-            key={w.segment + "|" + filter}
-            rows={rows}
-            edit={edit}
-            initial={filter}
-          />
-        )}
-        {page === 2 && <Roadmap {...props} />}
-      </main>
-      <footer className="shell between">
-        <button className="quiet" onClick={() => open("storage")}>
-          <ShieldCheck />
-          {saved ? "Saved on this device" : "Local session · Save workspace"}
-        </button>
-        <a
-          href="https://github.com/yashsharma63760-collab/product-brain-ai"
-          target="_blank"
-          rel="noreferrer"
-        >
-          <Github />
-          Source code
-        </a>
-      </footer>
+            <a
+              href="https://github.com/yashsharma63760-collab/product-brain-ai"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Github />
+              Source code
+            </a>
+          </footer>
+        </>
+      )}
       {dialog === "import" && <Import apply={load} close={close} />}
       {dialog === "storage" && (
         <Storage w={w} close={close} load={load} mark={mark} />
       )}
       {dialog === "help" && <Help close={close} />}
-      {dialog === "brief" && (
-        <Modal title="Export decision brief" close={close}>
-          <p className="text">
-            {w.segment || "All segments"} · {rows.length} comments ·{" "}
-            {ranked.length} ranked themes
-          </p>
-          <p className="text">
-            Includes scores, source IDs, planned work, and suggested experiments
-            for unplanned themes. Inbox search filters do not apply.
-          </p>
-          <label className="row">
-            <input
-              type="checkbox"
-              checked={raw}
-              onChange={(e) => include(e.target.checked)}
-            />
-            Include original comments
-          </label>
-          <p className="sub">
-            Check identifiers and private information before sharing.
-          </p>
-          <div className="actions">
-            <button
-              className="primary"
-              onClick={() => {
-                download(
-                  buildBrief({ ...w, rows, priorities: ranked, raw }),
-                  "Product-Brain-Brief.txt",
-                );
-                close();
-              }}
-            >
-              <Download /> Download TXT
-            </button>
-          </div>
-        </Modal>
+      {dialog === "ask" && <Ask {...props} close={close} edit={edit} />}
+      {dialog === "simulate" && (
+        <Simulator
+          {...props}
+          close={close}
+          apply={(bonus, decisions) => {
+            patch({ bonus, decisions });
+            close();
+            notify("Scenario applied");
+          }}
+        />
       )}
+      {dialog === "brief" && <Report {...props} close={close} />}
       {dialog === "detail" && active && (
         <Details
           theme={active}
@@ -373,23 +389,26 @@ function Help({ close }) {
       </p>
       <h3>Check the evidence</h3>
       <p className="text">
-        English keywords identify common themes and flag possible blockers.
-        Other comments are grouped by TF-IDF cosine similarity. Unmatched
-        comments wait for review. A small naïve Bayes model trained on synthetic
-        examples suggests intent. Intent does not affect ranking.
+        English keywords and selected Hindi and Hinglish phrases identify common
+        themes and flag possible blockers. Other comments are grouped by TF-IDF
+        cosine similarity. Unmatched comments wait for review. A small naïve
+        Bayes model trained on synthetic examples suggests intent. Praise and
+        resolved comments stay in the inbox without adding points. Unclear
+        comments count when a theme is assigned.
       </p>
       <h3>Test the trade-off</h3>
       <p className="text">
-        Each comment adds one point. Volume adds no bonus, Balanced adds two and
-        Blockers first adds five per flag. Divide by relative effort. Ties use
-        volume, then alphabetical order. This score is a planning aid, not a
-        prediction.
+        Each scored comment adds one point. Volume adds no bonus, Balanced adds
+        two and Blockers first adds five per flag. Divide by relative effort.
+        Ties use volume, then alphabetical order. This score is a planning aid,
+        not a prediction.
       </p>
       <h3>Decide what to ship</h3>
       <p className="text">
         Open a theme to verify sources, set effort and record a plan. Ranking
-        covers all stages, including completed work. Review suggestions before
-        acting. Save a snapshot on your device or export the brief.
+        excludes completed themes, which remain on the roadmap. Review
+        suggestions before acting. Save a snapshot on your device or export the
+        brief.
       </p>
       <button className="primary" onClick={close}>
         Got it
