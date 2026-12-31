@@ -22,6 +22,16 @@ Try the three ranking policies on the home page and choose **Explore sample data
 4. Open **Reports**. Choose a PRD or the executive brief, edit the draft, and download text or use the browser print dialog to save a PDF.
 5. Import a team's CSV. Use **Feedback** to correct the suggested labels and **Overview** to compare segments. Open weekly trends when two recent periods contain dated feedback and a potential blocker.
 
+## Plan a sprint
+
+Open **Ask Product Brain** and enter “Mere paas 3 developers aur 15 din hain” or choose **Plan a sprint**. The planner reads numbers and common English, Hindi and Hinglish time and team phrases. Confirm the working days and reserve. The initial 20% reserve leaves 36 developer-days. The synthetic demo uses 34 across dashboard speed, exports, dark mode and onboarding.
+
+Edit the provisional estimates before using a proposal. An exact 0/1 knapsack algorithm maximizes scored comments plus the active blocker bonus for each flag. Each theme consumes its estimated developer-days once. The model assumes divisible team capacity and independent themes. Check dependencies, skills, previous commitments and sequencing yourself. The optional on-device model can critique a small sample of the proposal on compatible browsers. Its output never changes the plan.
+
+**Add to Now** moves chosen themes across segments and leaves other cards in place. Save a snapshot for the roadmap. Sprint inputs last only in this session. Export the brief with source IDs or map the ticket CSV columns manually in Jira. There is no direct Jira connection.
+
+Choose **Import feedback → Business demo** for synthetic INR examples. In your own CSV, an optional pseudonymous account_id identifies distinct accounts. Use one consistent nonnegative mrr amount per account and currency per dataset. The business panel sums monthly revenue once per represented account, counts supplied competitor labels and surfaces possible cancellation phrases for review. It cannot predict churn or recovered revenue. Exported plans can contain business totals and IDs.
+
 ## Development
 
 Use Node.js 24 and npm. A clean checkout needs no API keys, model downloads or database setup.
@@ -48,7 +58,7 @@ Use UTF-8, comma separators, a header, and quotes around fields containing comma
 
 ## Decision model
 
-- **Deduplication.** The first match for normalized comment text, segment and date is kept. Identical comments from different people can collapse. Counts represent retained comments, not unique customers.
+- **Deduplication.** The first match for normalized comment text, segment, date, account and competitor is kept. Identical comments from different people can collapse. Counts represent retained comments, not unique customers.
 - **Themes.** English keyword rules and selected Hindi and Hinglish phrases assign one theme. A failure after “but” can take precedence over earlier praise. Other comments use normalized TF-IDF vectors and greedy cosine clustering around the first document in each group. Two shared terms and similarity of at least 0.27 are required. Singletons wait for human review. Grouping is order-sensitive.
 - **Intent.** Specific request, recovery, praise and failure cues run first. The fallback multinomial naïve Bayes classifier uses 72 synthetic examples, equal class priors and Laplace smoothing. It abstains on unknown vocabulary or a log-score margin under 0.48. The inbox retains praise and resolved reports but they contribute zero points. Unclear intent counts when the row has a theme. Manual edits apply only to the current data.
 - **Blockers.** Rules flag possible blocked tasks, including duplicate charges and some lost-order reports. Review flags for sarcasm, negation and mixed requests. Unmatched comments stay in Needs review until assigned to a theme.
