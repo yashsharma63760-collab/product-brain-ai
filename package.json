@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test tests/*.test.js",
-    "start": "npm run build && node serve.mjs"
+    "start": "npm run build && node serve.mjs",
+    "dev": "node serve.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

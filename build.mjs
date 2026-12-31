@@ -11,19 +11,16 @@ const result = await build({
   legalComments: "inline",
 });
 const js = result.outputFiles[0].text.replaceAll("</script", "<\\/script");
-const licenses = [
-  "papaparse",
-  "lucide-react",
-  "react",
-  "react-dom",
-  "scheduler",
-]
-  .map(
-    (pkg) =>
-      pkg + "\n" + readFileSync("node_modules/" + pkg + "/LICENSE", "utf8"),
-  )
-  .join("\n\n")
-  .replaceAll("--", "—");
+const licenses =
+  JSON.parse(readFileSync("src/vectors.json", "utf8")).license +
+  "\n" +
+  ["papaparse", "lucide-react", "react", "react-dom", "scheduler"]
+    .map(
+      (pkg) =>
+        pkg + "\n" + readFileSync("node_modules/" + pkg + "/LICENSE", "utf8"),
+    )
+    .join("\n\n")
+    .replaceAll("--", "—");
 mkdirSync("dist", { recursive: true });
 writeFileSync(
   "dist/index.html",
@@ -33,3 +30,24 @@ ${licenses}
 );
 
 publishSearchFiles();
+
+// Keep the same offline demo. Hosted builds also bundle a self-contained Worker.
+import { existsSync, copyFileSync } from "node:fs";
+if (existsSync(".openai/hosting.json")) {
+  const files = Object.fromEntries(
+    ["index.html", "robots.txt", "sitemap.xml"].map((f) => [
+      "/" + f,
+      readFileSync("dist/" + f, "utf8"),
+    ]),
+  );
+  mkdirSync("dist/.openai", { recursive: true });
+  copyFileSync(".openai/hosting.json", "dist/.openai/hosting.json");
+  await build({
+    entryPoints: ["src/worker.js"],
+    bundle: true,
+    format: "esm",
+    platform: "browser",
+    outfile: "dist/server/index.js",
+    banner: { js: "const PUBLIC_FILES=" + JSON.stringify(files) + ";" },
+  });
+}

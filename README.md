@@ -32,6 +32,12 @@ Edit the provisional estimates before using a proposal. An exact 0/1 knapsack al
 
 Choose **Import feedback → Business demo** for synthetic INR examples. In your own CSV, an optional pseudonymous account_id identifies distinct accounts. Use one consistent nonnegative mrr amount per account and currency per dataset. The business panel sums monthly revenue once per represented account, counts supplied competitor labels and surfaces possible cancellation phrases for review. It cannot predict churn or recovered revenue. Exported plans can contain business totals and IDs.
 
+## Cloud and team review
+
+The public demo works without an account. The hosted version offers optional ChatGPT sign-in via the hosting gateway. Save a device copy before sign-in because navigation resets in-memory work. Open **Team** to back up one workspace privately or start a 24-hour vote. A team review shares up to five editable labels and counts. Check for confidential text before sharing. A signed-in reviewer with the code can choose one option, change or withdraw their vote, and view totals refreshed every ten seconds. Only the owner can close a room. Closing deletes its votes. Expired rooms become inaccessible and are removed on replacement.
+
+**Feedback → edit a comment → Related feedback** uses 738 English words from wink-embeddings-sg-100d 1.1.0 (Stanford GloVe). The subset in src/vectors.json includes license and attribution. Each vector is quantized using its absolute maximum and stored as 100 offset bytes. The app centers and normalizes these vectors, averages known terms and shows up to three suggestions with cosine similarity of at least 0.38. This exploratory threshold is uncalibrated. Opposite intents may be close, and unfamiliar words may have no match. Theme changes require an explicit save.
+
 ## Development
 
 Use Node.js 24 and npm. A clean checkout needs no API keys, model downloads or database setup.
@@ -43,7 +49,7 @@ npm run build
 npm start
 ```
 
-The local server listens at http://127.0.0.1:4173. The build produces a self-contained dist/index.html for static hosting. Open that file directly for an offline demo. A Vercel configuration is included for independent deployments.
+The local server listens at http://127.0.0.1:4173. The build produces a self-contained dist/index.html for static hosting. Open that file directly for an offline demo. Static Vercel and standalone builds support the local workflow only. For the hosted edition the build reads the site-specific .openai/hosting.json with a DB binding, bundles src/worker.js, and uses the SQL migration in drizzle. The gateway must enforce authenticated identity headers and strip client-supplied identity. Never expose this Worker behind a gateway that trusts user-supplied IDs.
 
 ## Input
 
@@ -83,6 +89,6 @@ Use UTF-8, comma separators, a header, and quotes around fields containing comma
 
 ## Data handling
 
-The app processes CSV content in the browser and makes no application requests to an external AI service. Reloading returns to the home page. Unsaved changes and unexported report edits are temporary. Save a snapshot through the drive icon if you need to return later, then use **Load copy** in the same browser on the same origin. There is one unencrypted local snapshot per origin. Avoid shared devices and remove identifying data before importing or sharing. No account sync or multi-user backend is included.
+The app processes CSV content in the browser and makes no application requests to an external AI service. Reloading returns to the home page. Unsaved changes and unexported report edits are temporary. Save a snapshot through the drive icon if you need to return later, then use **Load copy** in the same browser on the same origin. There is one unencrypted local snapshot per origin. Avoid shared devices and remove identifying data before importing or sharing. Cloud backup is a separate opt-in action on the hosted version. The private slot stores up to 1 MB of workspace data, including all segments and account fields, until deleted or replaced. Revisions guard against stale saves. Cloud backup and review rooms are independent.
 
 Third-party notices are included in the generated HTML.
