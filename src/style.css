@@ -2539,3 +2539,42 @@ button.intentLine:hover,
 button.chartPoint:hover {
   background: #725aee0e;
 }
+.mapCols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+  gap: 12px;
+}
+.mapCols label {
+  margin: 0;
+  min-width: 0;
+}
+.mapCols select {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  padding: 0.65rem;
+  appearance: auto;
+  text-overflow: ellipsis;
+}
+.inputChoice {
+  margin: 1rem 0;
+}
+button.revert {
+  color: #5141b8;
+  background: #efedff;
+  padding: 0.4rem 0.72rem;
+  margin: 0 0.7rem 0.4rem 0;
+}
+@media (max-width: 560px) {
+  .inputChoice button {
+    font-size: 0.8rem;
+    padding: 0.64rem;
+  }
+  .mapCols {
+    gap: 0.6rem;
+  }
+  .utilities .primary {
+    font-size: 0.8rem;
+    padding: 0.65rem;
+  }
+}

@@ -2,6 +2,7 @@ import { Team } from "./Team.jsx";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  Undo2,
   AudioLines,
   MessageCircleQuestion,
   SlidersHorizontal,
@@ -65,7 +66,24 @@ function App() {
       return () => clearTimeout(t);
     }
   }, [message]);
+  const [previous, remember] = useState(null);
+  function snapshot(label) {
+    remember({ label, w, settings, page, filter });
+  }
+  function undo() {
+    set(previous.w);
+    setSettings(previous.settings);
+    go(previous.page);
+    show(previous.filter);
+    mark(false);
+    remember(null);
+    notify("Previous state restored");
+  }
   function patch(obj) {
+    if (started && !Object.hasOwn(obj, "segment"))
+      snapshot(
+        obj.rows ? "review" : obj.decisions ? "plan change" : "ranking change",
+      );
     set({ ...w, ...obj });
     mark(false);
   }
@@ -97,6 +115,7 @@ function App() {
     notify(decision ? "Plan updated · " + decision.stage : "Plan cleared");
   }
   function load(workspace, stored = false) {
+    snapshot("dataset change");
     setSettings({ opts: defaults, sizes: new Map() });
     set(workspace);
     mark(stored);
@@ -172,7 +191,7 @@ function App() {
                   <HardDrive />
                 </button>
                 <button className="primary" onClick={() => open("import")}>
-                  <Upload /> Import CSV
+                  <Upload /> Import feedback
                 </button>
               </div>
             </div>
@@ -220,6 +239,12 @@ function App() {
             </div>
             <div className="between deskTools">
               <span>
+                {previous && (
+                  <button className="quiet revert" onClick={undo}>
+                    <Undo2 />
+                    Undo {previous.label}
+                  </button>
+                )}
                 {rows.filter((r) => r.intent === "Praise").length} praise ·{" "}
                 {rows.filter((r) => r.intent === "Resolved").length} resolved ·
                 excluded from scoring

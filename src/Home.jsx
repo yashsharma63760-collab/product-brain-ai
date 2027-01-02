@@ -109,7 +109,7 @@ const walkthrough = [
 const questions = [
   [
     "What can I import?",
-    "Use a UTF-8 CSV with a feedback_text column. Add segment, date (YYYY-MM-DD) and feedback_id to compare groups and trace each comment. Import up to 2,000 comments or 3 MB at a time.",
+    "Paste one comment per line, copy spreadsheet cells with headers, or upload a UTF-8 CSV. Match the feedback column and optionally add segments, dates (YYYY-MM-DD) and IDs. Import up to 2,000 comments or 3 MB at a time.",
   ],
   [
     "Why does the ranking change?",

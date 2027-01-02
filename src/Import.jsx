@@ -1,3 +1,4 @@
+import { inspect, comments, fields, mapped } from "./intake.js";
 import React, { useState } from "react";
 import { FileUp, Download, RotateCcw } from "lucide-react";
 import { Modal } from "./ui.jsx";
@@ -33,6 +34,28 @@ export function Import({ apply, close }) {
   const [paste, type] = useState(""),
     [error, fail] = useState(""),
     [draft, preview] = useState(null);
+  const [plain, setPlain] = useState(false),
+    [sheet, setSheet] = useState(null),
+    [mapping, setMapping] = useState([]);
+  function readSheet(text, name) {
+    try {
+      const next = inspect(text, name);
+      setSheet(next);
+      setMapping(next.mapping);
+      fail("");
+      if (next.automatic) preview(fromCSV(text, name));
+    } catch (e) {
+      fail(e.message);
+    }
+  }
+  function prepare() {
+    try {
+      preview(sheet ? mapped(sheet, mapping) : comments(paste));
+      fail("");
+    } catch (e) {
+      fail(e.message);
+    }
+  }
   function parse(text, name) {
     try {
       preview(fromCSV(text, name));
@@ -46,21 +69,27 @@ export function Import({ apply, close }) {
     if (file.size > 3000000)
       return fail("File too large. Choose a CSV up to 3 MB.");
     try {
-      parse(await file.text(), file.name);
+      readSheet(await file.text(), file.name);
     } catch {
       fail("Could not read the file.");
     }
   }
   return (
     <Modal
-      title={draft ? "Check your import" : "Import feedback"}
+      title={
+        draft
+          ? "Check your import"
+          : sheet
+            ? "Match your columns"
+            : "Import feedback"
+      }
       close={close}
     >
       {draft ? (
         <>
           <p className="text">
             {draft.file} · {draft.rows.length} comments · {draft.duplicates}{" "}
-            duplicate and {draft.blanks} empty comments skipped
+            duplicates · {draft.blanks} empty comments skipped
           </p>
           <div className="preview">
             {draft.rows.slice(0, 3).map((r) => (
@@ -78,52 +107,130 @@ export function Import({ apply, close }) {
             clear it.
           </p>
           <div className="actions">
-            <button onClick={() => preview(null)}>Back</button>
+            <button onClick={() => preview(null)}>
+              {sheet ? "Edit columns" : "Back"}
+            </button>
             <button className="primary" onClick={() => apply(draft)}>
               Use dataset
             </button>
           </div>
         </>
-      ) : (
+      ) : sheet ? (
         <>
           <p className="text">
-            Choose a UTF-8 CSV with a <code>feedback_text</code> column.
-            Optional columns include <code>feedback_id</code>,{" "}
-            <code>segment</code> and <code>date</code> (YYYY-MM-DD). For
-            business context add a pseudonymous <code>account_id</code>, monthly
-            revenue in <code>mrr</code> (one currency per file) and{" "}
-            <code>competitor</code>.
+            {sheet.name} · {sheet.data.length} records. Only feedback is
+            required. Leave other fields blank to skip them.
           </p>
-          <label
-            className="drop"
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              e.preventDefault();
-              read(e.dataTransfer.files[0]);
-            }}
-          >
-            <FileUp />
-            <strong>Choose a CSV or drop it here</strong>
-            <span className="muted">
-              Up to 2,000 rows · 3 MB · Processed locally
-            </span>
-            <input
-              aria-label="CSV file"
-              type="file"
-              accept=".csv,text/csv"
-              onChange={(e) => {
-                read(e.target.files[0]);
-                e.target.value = "";
+          <div className="mapCols">
+            {fields.map(([key, label], i) => (
+              <label key={key}>
+                {label}
+                {!i ? " *" : ""}
+                <select
+                  value={mapping[i]}
+                  onChange={(e) => {
+                    setMapping(
+                      mapping.map((v, j) =>
+                        j === i ? Number(e.target.value) : v,
+                      ),
+                    );
+                    fail("");
+                  }}
+                >
+                  <option value={-1}>{i ? "Skip" : "Select a column"}</option>
+                  {sheet.header.map((h, j) => (
+                    <option key={j} value={j}>
+                      {j + 1} · {h.slice(0, 65) || "Unnamed"}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+          {mapping[0] >= 0 && (
+            <p className="text" style={{ overflowWrap: "anywhere" }}>
+              First comment · {sheet.data[0][mapping[0]].slice(0, 160)}
+            </p>
+          )}
+          {error && <p role="alert">{error}</p>}
+          <div className="actions">
+            <button
+              onClick={() => {
+                setSheet(null);
+                fail("");
               }}
-            />
-          </label>
+            >
+              Back
+            </button>
+            <button className="primary" onClick={prepare}>
+              Preview
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="row wrap inputChoice">
+            {["CSV or spreadsheet", "Plain text"].map((label, i) => (
+              <button
+                key={label}
+                aria-pressed={plain === !!i}
+                className={plain === !!i ? "primary" : ""}
+                onClick={() => {
+                  setPlain(!!i);
+                  fail("");
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {!plain && (
+            <>
+              <p className="text">
+                Upload a CSV or paste cells with a header row. Match your
+                columns before importing. Dates use YYYY-MM-DD.
+              </p>
+              <label
+                className="drop"
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  read(e.dataTransfer.files[0]);
+                }}
+              >
+                <FileUp />
+                <strong>Choose a CSV or drop it here</strong>
+                <span className="muted">
+                  Up to 2,000 rows · 3 MB · Processed locally
+                </span>
+                <input
+                  aria-label="CSV file"
+                  type="file"
+                  accept=".csv,text/csv"
+                  onChange={(e) => {
+                    read(e.target.files[0]);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+            </>
+          )}
           <label>
-            Or paste CSV
+            {plain
+              ? "Paste one comment per line · up to 2,000 comments"
+              : "Or paste CSV or spreadsheet cells"}
             <textarea
               rows="4"
-              placeholder={"feedback_text,segment\nLogin fails,Pro"}
+              placeholder={
+                plain
+                  ? "Login fails on my phone.\nPlease add dark mode."
+                  : "feedback_text,segment\nLogin fails,Pro"
+              }
               value={paste}
-              onChange={(e) => type(e.target.value)}
+              onChange={(e) => {
+                type(e.target.value);
+                fail("");
+              }}
             />
           </label>
           {error && <p role="alert">{error}</p>}
@@ -149,7 +256,9 @@ export function Import({ apply, close }) {
             <button
               className="primary"
               disabled={!paste.trim()}
-              onClick={() => parse(paste, "Pasted CSV")}
+              onClick={() =>
+                plain ? prepare() : readSheet(paste, "Pasted table")
+              }
             >
               Preview
             </button>
