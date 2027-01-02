@@ -8,7 +8,8 @@ import {
   Info,
   ClipboardList,
 } from "lucide-react";
-import { ActivityChart, ThemeIcon, Waves, Select } from "./ui.jsx";
+import { Comments } from "./Review.jsx";
+import { Modal, ActivityChart, ThemeIcon, Waves, Select } from "./ui.jsx";
 import { modes, points, fmt, stages, plan } from "./decisions.js";
 import { review, sensitivity } from "./analysis.js";
 export function Summary({ rows, ranked, inbox, open }) {
@@ -63,14 +64,31 @@ export function Overview({
   inbox,
   patch,
   detail,
+  edit,
 }) {
+  const [range, setRange] = React.useState(null);
   const top = ranked[0],
     bonus = workspace.bonus;
   return (
     <>
       <Summary rows={rows} ranked={ranked} inbox={inbox} open={open} />
       <div className="duo">
-        <ActivityChart rows={rows} />
+        <ActivityChart rows={rows} onInspect={setRange} />
+        {range && (
+          <Modal title={range.title} close={() => setRange(null)} wide>
+            {range.items.length ? (
+              <Comments
+                items={range.items}
+                edit={(r) => {
+                  setRange(null);
+                  edit(r);
+                }}
+              />
+            ) : (
+              <p>No comments on these dates.</p>
+            )}
+          </Modal>
+        )}
         <section className="spot">
           <Waves />
           <div className="kicker">
@@ -179,11 +197,17 @@ export function Overview({
   );
 }
 export function Roadmap({ ranked, workspace, detail, update }) {
+  const [drag, setDrag] = React.useState(null),
+    [target, highlight] = React.useState(null);
+  function finish() {
+    setDrag(null);
+    highlight(null);
+  }
   return (
     <>
       <div className="notice">
-        Plans apply to all segments. Move a theme using its stage menu or open
-        it to edit the experiment and success metric.
+        Plans apply to all segments. Drag a card, use its stage menu or open it
+        to edit the experiment and success metric.
       </div>
       <div className="board">
         {stages.map((stage) => {
@@ -192,7 +216,23 @@ export function Roadmap({ ranked, workspace, detail, update }) {
               (workspace.decisions.get(p.name)?.stage || "Backlog") === stage,
           );
           return (
-            <section key={stage}>
+            <section
+              key={stage}
+              className={target === stage ? "dragOver" : ""}
+              onDragOver={(e) => {
+                if (drag) {
+                  e.preventDefault();
+                  highlight(stage);
+                }
+              }}
+              onDrop={(e) => {
+                if (!drag) return;
+                e.preventDefault();
+                if (stage !== drag.decision.stage)
+                  update(drag.name, { ...drag.decision, stage });
+                finish();
+              }}
+            >
               <div className="row">
                 <h2>{stage}</h2>
                 <span className="badge">{list.length}</span>
@@ -206,7 +246,17 @@ export function Roadmap({ ranked, workspace, detail, update }) {
                     stage,
                   };
                 return (
-                  <article className="card" key={p.name}>
+                  <article
+                    className="card"
+                    key={p.name}
+                    draggable
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData("text/plain", p.name);
+                      e.dataTransfer.effectAllowed = "move";
+                      setDrag({ name: p.name, decision });
+                    }}
+                    onDragEnd={finish}
+                  >
                     <button
                       className="cardTitle"
                       onClick={() => detail(p.name)}

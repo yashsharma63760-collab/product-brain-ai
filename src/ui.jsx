@@ -121,7 +121,7 @@ function binName(bin) {
     (bin.end !== bin.start ? " – " + shortDate(bin.end) : "")
   );
 }
-export function ActivityChart({ rows }) {
+export function ActivityChart({ rows, onInspect }) {
   const bins = timeline(rows),
     [index, hover] = useState(null);
   if (bins.length < 2) {
@@ -139,13 +139,22 @@ export function ActivityChart({ rows }) {
           Include multiple dates in your CSV for a timeline.
         </p>
         {counts.map(({ name, count }) => (
-          <div key={name} className="intentLine">
+          <button
+            key={name}
+            className="intentLine"
+            onClick={() =>
+              onInspect({
+                title: name,
+                items: rows.filter((r) => r.intent === name),
+              })
+            }
+          >
             <span>{name}</span>
             <div className="track">
               <div style={{ width: (100 * count) / rows.length + "%" }} />
             </div>
             {count}
-          </div>
+          </button>
         ))}
       </div>
     );
@@ -165,7 +174,10 @@ export function ActivityChart({ rows }) {
   return (
     <section className="panel chart">
       <div className="between">
-        <h2>Feedback activity</h2>
+        <div>
+          <h2>Feedback activity</h2>
+          <small className="muted">Select a date to read comments</small>
+        </div>
         <span className="muted dateRange">
           <CalendarDays />
           {dateRange(bins[0].start, bins.at(-1).end)}
@@ -208,7 +220,7 @@ export function ActivityChart({ rows }) {
           ))}
         </svg>
         {bins.map((b, i) => (
-          <div
+          <button
             key={i}
             className="chartPoint"
             style={{ left: x(i) + "%", width: 100 / (bins.length - 1) + "%" }}
@@ -217,14 +229,24 @@ export function ActivityChart({ rows }) {
               binName(b) +
               ", " +
               b.count +
-              " comments, " +
+              (b.count === 1 ? " comment, " : " comments, ") +
               b.flags +
-              " potential blockers"
+              (b.flags === 1 ? " potential blocker" : " potential blockers")
             }
             onFocus={() => hover(i)}
             onBlur={() => hover(null)}
             onMouseEnter={() => hover(i)}
-            onClick={() => hover(i)}
+            onClick={() =>
+              onInspect({
+                title: binName(b),
+                items: rows.filter(
+                  (r) =>
+                    r.date &&
+                    Date.parse(r.date) >= b.start &&
+                    Date.parse(r.date) <= b.end,
+                ),
+              })
+            }
           >
             {(i === 0 ||
               i === bins.length - 1 ||
@@ -233,7 +255,7 @@ export function ActivityChart({ rows }) {
               <span>{shortDate(b.start)}</span>
             )}
             {index === i && <i style={{ top: y(b.count) + "%" }} />}
-          </div>
+          </button>
         ))}
         {focus && (
           <div

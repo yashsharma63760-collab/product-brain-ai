@@ -19,7 +19,8 @@ import {
   Github,
 } from "lucide-react";
 import { rank } from "./analysis.js";
-import { Landing, Report, Ask, Simulator, Changes } from "./Studio.jsx";
+import { Landing } from "./Home.jsx";
+import { Report, Ask, Simulator, Changes } from "./Studio.jsx";
 import { storageKey, encode, restore } from "./workspace.js";
 import { Overview, Roadmap } from "./Overview.jsx";
 import { Details, Inbox, Edit } from "./Review.jsx";
@@ -118,9 +119,17 @@ function App() {
         <Landing
           started={started}
           open={open}
-          enter={(bonus) => {
-            if (!started) patch({ bonus });
+          available={ranked.length > 0}
+          enter={(sample, tool) => {
+            if (!started) patch(sample);
+            if (
+              started &&
+              !ranked.length &&
+              (tool === "simulate" || tool === "sprint")
+            )
+              return navigate(1);
             navigate(0);
+            if (tool) open(tool);
           }}
         />
       ) : (
@@ -234,7 +243,7 @@ function App() {
               </div>
             </div>
             {page === 0 && <Changes rows={rows} />}
-            {page === 0 && <Overview {...props} />}
+            {page === 0 && <Overview {...props} edit={edit} />}
             {page === 1 && (
               <Inbox
                 key={w.segment + "|" + filter}
